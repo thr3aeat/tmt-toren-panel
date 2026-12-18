@@ -13,17 +13,34 @@ const PUB = path.join(__dirname, "public");
 const KATMAN_ANAHTAR = crypto.createHash("sha256").update("katman:" + SIFRE).digest("hex").slice(0, 20);
 if (!SIFRE || !ANAHTAR) console.warn("UYARI: PANEL_SIFRE ve ROBLOX_ANAHTAR ortam değişkenlerini ayarla.");
 
+// Eurovision 2025 arka plan müzikleri (OBS Medya Kaynağı, klasördeki dosya adları)
 const EUROVISION_2025 = [
-  ["JJ", "Wasted Love"], ["Yuval Raphael", "New Day Will Rise"], ["Tommy Cash", "Espresso Macchiato"],
-  ["KAJ", "Bara bada bastu"], ["Lucio Corsi", "Volevo essere un duro"], ["Klavdia", "Asteromata"],
-  ["Louane", "Maman"], ["Shkodra Elektronike", "Zjerm"], ["Ziferblat", "Bird of Pray"],
-  ["Zoë Më", "Voyage"], ["Erika Vikman", "Ich komme"], ["Justyna Steczkowska", "Gaja"],
-  ["Miriana Conte", "Serving"], ["Claude", "C'est la vie"], ["Kyle Alessandro", "Lighter"],
-  ["Abor & Tynna", "Baller"], ["Tautumeitas", "Bur man laimi"], ["Katarsis", "Tavo akys"],
-  ["Sissal", "Hallucination"], ["Parg", "Survivor"], ["Melody", "Esa diva"],
-  ["Remember Monday", "What the Hell Just Happened?"], ["VÆB", "Róa"], ["Laura Thorn", "La poupée monte le son"],
-  ["Theo Evan", "Shh"], ["Napa", "Deslocado"], ["Princ", "Mila"], ["Gabry Ponte", "Tutta l'Italia"],
-].map(([sanatci, ad]) => ({ sanatci, ad, url: "" }));
+  "01 - Underscore.mp3",
+  "02 - Welcome Our Hosts.mp3",
+  "03 - Party Underscore.mp3",
+  "04 - Hosts Underscore.mp3",
+  "05 - Postcard - Epic.mp3",
+  "06 - Postcard - Traditional.mp3",
+  "07 - Postcard - Summer.mp3",
+  "08 - Postcard - Urban.mp3",
+  "09 - Postcard - Euphoric.mp3",
+  "10 - Postcard - Club.mp3",
+  "11 - Postcard - Dreamy.mp3",
+  "12 - Postcard - Robots.mp3",
+  "13 - Postcard - Nature.mp3",
+  "14 - Stage Ready.mp3",
+  "15 - Scene Change.mp3",
+  "16 - How To Vote.mp3",
+  "17 - The Lines Are Closed.mp3",
+  "18 - Semi-Final Results.mp3",
+  "19 - One Space Remains.mp3",
+  "20 - Last To Qualify.mp3",
+  "21 - Semi-Final Qualifiers.mp3",
+  "22 - Jury Results.mp3",
+  "23 - The Public Vote.mp3",
+  "24 - Winner's Walk.mp3",
+  "25 - See You Radiate (Basel 2025 Theme).mp3",
+].map((dosya) => ({ sanatci: "Eurovision 2025", ad: dosya.replace(/\.mp3$/, "").replace(/^\d+\s*-\s*/, ""), dosya, url: "" }));
 
 const VARSAYILAN = {
   sayacBitis: 0,
