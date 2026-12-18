@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMT Açılış Töreni Paneli</title>
+<link rel="icon" href="/logo.png">
+<style>
+  :root { --koyu:#0c0e12; --kart:#161a21; --kart2:#1d222b; --cizgi:#2a303b; --altin:#d4af37; --yazi:#eef0f3; --soluk:#8c93a0; --kirmizi:#b3202e; --yesil:#2e9e57; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:linear-gradient(180deg,#14171d,#0a0b0e); color:var(--yazi); font:14px "Segoe UI",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:14px; padding:12px 20px; border-bottom:2px solid var(--altin); background:#0d0f13; position:sticky; top:0; z-index:5; }
+  header img { height:44px; }
+  header h1 { font-size:18px; letter-spacing:2px; margin:0; font-weight:800; }
+  header .canli { margin-left:auto; display:flex; gap:16px; color:var(--soluk); font-size:13px; }
+  header .canli b { color:var(--yazi); }
+  .nokta { display:inline-block; width:8px; height:8px; background:#555; margin-right:6px; }
+  .nokta.ok { background:var(--yesil); } .nokta.hata { background:var(--kirmizi); }
+  main { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:14px; padding:16px 20px 40px; }
+  section { background:var(--kart); border:1px solid var(--cizgi); border-top:2px solid var(--altin); padding:14px; }
+  h2 { margin:0 0 10px; font-size:12px; letter-spacing:2px; color:var(--altin); font-weight:800; }
+  .sira { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; }
+  button { background:var(--kart2); color:var(--yazi); border:1px solid var(--cizgi); padding:8px 12px; font:700 12px "Segoe UI",sans-serif; letter-spacing:1px; cursor:pointer; flex:1; }
+  button:hover { border-color:var(--altin); }
+  button.secili { background:#3a3011; border-color:var(--altin); color:var(--altin); }
+  button.tehlike { background:#3a0f14; border-color:var(--kirmizi); }
+  input, textarea, select { background:#0f1217; color:var(--yazi); border:1px solid var(--cizgi); padding:8px; font:13px "Segoe UI",sans-serif; flex:1; min-width:0; }
+  textarea { width:100%; min-height:110px; resize:vertical; font-family:Consolas,monospace; font-size:12px; }
+  label { color:var(--soluk); font-size:12px; display:flex; align-items:center; gap:6px; }
+  .not { color:var(--soluk); font-size:12px; margin:4px 0 8px; line-height:1.4; }
+  .buyuk { font-size:22px; font-weight:800; }
+  .kutu { background:#0f1217; border:1px solid var(--cizgi); padding:8px; margin-bottom:8px; }
+  #giris { position:fixed; inset:0; background:#0a0b0e; display:flex; align-items:center; justify-content:center; z-index:50; }
+  #giris div { background:var(--kart); border-top:2px solid var(--altin); padding:28px; width:320px; text-align:center; }
+  #giris img { height:90px; margin-bottom:10px; }
+  .kopya { font-family:Consolas,monospace; font-size:11px; word-break:break-all; color:var(--altin); }
+  .liste div { padding:4px 6px; border-bottom:1px solid #1f242c; display:flex; gap:8px; cursor:pointer; }
+  .liste div.aktif { background:#2a2410; color:var(--altin); }
+  .liste { max-height:220px; overflow:auto; }
+</style>
+</head>
+<body>
+<div id="giris"><div>
+  <img src="/logo.png" alt="TMT">
+  <p class="not">Tören paneli şifresi</p>
+  <div class="sira"><input id="sifreKutu" type="password" placeholder="Şifre"></div>
+  <button id="girisBtn">GİRİŞ</button>
+  <p id="girisHata" class="not" style="color:#ff7b7b"></p>
+</div></div>
+
+<header>
+  <img src="/logo.png" alt="TMT">
+  <h1>AÇILIŞ TÖRENİ PANELİ</h1>
+  <div class="canli">
+    <span><span id="robloxNokta" class="nokta"></span>Roblox: <b id="sunucuSay">0</b> sunucu · <b id="oyuncuSay">0</b> oyuncu</span>
+    <span><span id="obsNokta" class="nokta"></span>OBS: <b id="obsDurum">bağlı değil</b></span>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>AÇILIŞ SAYACI</h2>
+    <div class="buyuk" id="sayacGoster">kapalı</div>
+    <div class="sira" style="margin-top:8px"><input id="sayacDk" type="number" placeholder="Dakika (örn. 15)"><button id="sayacBaslat">BAŞLAT</button></div>
+    <div class="sira"><input id="sayacSaat" type="datetime-local"><button id="sayacSaatBtn">SAATE KUR</button><button id="sayacKapat">KAPAT</button></div>
+  </section>
+
+  <section>
+    <h2>KAMERA (oyunda herkes)</h2>
+    <div class="sira" id="kameraBtn">
+      <button data-k="Serbest">SERBEST</button><button data-k="Oto">SİNEMATİK</button><button data-k="Sahne">SAHNE</button>
+    </div>
+    <h2 style="margin-top:14px">KONUŞMACI</h2>
+    <div class="kutu" id="konusmaciGoster">—</div>
+    <div class="sira"><input id="kIsim" placeholder="İsim"><input id="kUnvan" placeholder="Unvan"></div>
+    <div class="sira"><button id="kAyarla">AYARLA</button><button id="kOto">OTO (KÜRSÜ)</button></div>
+  </section>
+
+  <section>
+    <h2>EKRAN PANELLERİ</h2>
+    <div class="sira" id="panelBtn"></div>
+    <p class="not">Her panel bir blok. İlk satır başlık, alttakiler satırlar. Bloklar arasında boş satır bırak.</p>
+    <textarea id="panelMetin" style="min-height:160px"></textarea>
+    <div class="sira" style="margin-top:6px"><button id="panelKaydet">PANELLERİ KAYDET</button></div>
+  </section>
+
+  <section>
+    <h2>BİLGİ TESTİ</h2>
+    <div class="kutu" id="soruGoster">Soru yok</div>
+    <div class="sira"><button id="soruSonraki">SONRAKİ SORU</button><button id="soruSkor">SKOR</button><button id="soruSifirla" class="tehlike">SIFIRLA</button></div>
+    <p class="not">Her satır bir soru: <b>Soru | A | B | C | D | doğru harf</b></p>
+    <textarea id="soruMetin"></textarea>
+    <div class="sira" style="margin-top:6px"><button id="soruKaydet">SORULARI KAYDET</button></div>
+  </section>
+
+  <section>
+    <h2>MÜZİK (OBS'te çalar · Şimdi Çalıyor çubuğu)</h2>
+    <div class="kutu"><span class="not">ŞİMDİ ÇALIYOR</span><div class="buyuk" id="calanAd" style="font-size:16px">—</div></div>
+    <div class="sira"><button id="mOnceki">◀◀</button><button id="mCal">▶ / ❚❚</button><button id="mSonraki">▶▶</button></div>
+    <div class="sira"><label style="flex:1">Ses <input id="mSes" type="range" min="0" max="1" step="0.05"></label></div>
+    <div class="liste kutu" id="mListe"></div>
+    <p class="not"><b>Bilgisayardaki müzikler (önerilen):</b> OBS'te <b>Medya Kaynağı</b> ekle (adı aşağıdakiyle aynı olsun). Klasör yolunu yaz, <b>KLASÖR SEÇ</b> ile aynı klasörü seç. Panel OBS'e bağlıyken şarkıları sırayla OBS çalar.</p>
+    <div class="sira"><input id="mKaynak" placeholder="OBS kaynak adı"><button id="mKlasorSec">KLASÖR SEÇ</button><input id="mKlasorInput" type="file" webkitdirectory multiple style="display:none"></div>
+    <div class="sira"><input id="mKlasor" placeholder="Klasör yolu, örn. C:\Müzik\soundtrack"></div>
+    <p class="not">İstersen elle de yazabilirsin: <b>Sanatçı - Şarkı | ses linki</b>. Şarkıları yayınlama hakkının sende olduğundan emin ol.</p>
+    <textarea id="mMetin"></textarea>
+    <div class="sira" style="margin-top:6px"><button id="mKaydet">LİSTEYİ KAYDET</button></div>
+  </section>
+
+  <section>
+    <h2>OBS BAĞLANTISI (otomatik sahne)</h2>
+    <p class="not">OBS → Araçlar → WebSocket Sunucu Ayarları → etkinleştir. Bu paneli OBS içinde açmak için: Docklar → Özel Tarayıcı Dockları.</p>
+    <div class="sira"><input id="obsAdres" placeholder="ws://127.0.0.1:4455"><input id="obsSifre" type="password" placeholder="OBS WebSocket şifresi"></div>
+    <div class="sira"><button id="obsBaglan">BAĞLAN</button></div>
+    <div class="sira" id="obsSahneler"></div>
+    <label style="margin:6px 0"><input type="checkbox" id="obsOto"> Otomatik sahne değiştir</label>
+    <div id="obsKurallar"></div>
+    <div class="sira" style="margin-top:8px"><button id="obsYayin">YAYIN BAŞLAT/DURDUR</button><button id="obsKayit">KAYIT BAŞLAT/DURDUR</button></div>
+  </section>
+
+  <section>
+    <h2>OBS GÖRSEL KATMANI</h2>
+    <p class="not">OBS → Kaynak ekle → Tarayıcı → bu linki yapıştır, 1920×1080. "Sesi OBS ile kontrol et" işaretle (müzik buradan çalar).</p>
+    <div class="kutu kopya" id="katmanLink">—</div>
+    <div class="sira"><button id="katmanKopya">LİNKİ KOPYALA</button></div>
+    <div id="katmanAyar"></div>
+  </section>
+
+  <section>
+    <h2>GİZLİ GEÇİŞ</h2>
+    <p class="not">Herkesi bombalı geri sayımla TMT oyununa ışınlar. Oyundaki TorenAyar.HedefPlaceId dolu olmalı.</p>
+    <button id="eggBtn" class="tehlike" style="width:100%;padding:16px">EASTER EGG</button>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let SIFRE = localStorage.getItem("torenSifre") || "";
+let D = null, C = null, zamanFark = 0, katmanAnahtar = "";
+
+async function api(yol, govde) {
+  const r = await fetch(yol, { method: govde ? "POST" : "GET", headers: { "x-sifre": SIFRE, "Content-Type": "application/json" }, body: govde ? JSON.stringify(govde) : undefined });
+  if (r.status === 401) { $("giris").style.display = "flex"; throw new Error("sifre"); }
+  return r.json();
+}
+const ayar = (o) => api("/api/panel/ayar", o).then((r) => { D = r.durum; ciz(true); });
+const komut = (tip, veri) => api("/api/panel/komut", { tip, veri });
+
+$("girisBtn").onclick = async () => {
+  SIFRE = $("sifreKutu").value; localStorage.setItem("torenSifre", SIFRE);
+  try { await yenile(); $("giris").style.display = "none"; } catch { $("girisHata").textContent = "Şifre yanlış"; }
+};
+$("sifreKutu").onkeydown = (e) => { if (e.key === "Enter") $("girisBtn").click(); };
+
+// ---------- metin <-> veri
+const panelMetni = (p) => p.map((x) => [x.Baslik, ...x.Satirlar].join("\n")).join("\n\n");
+const metindenPanel = (t) => t.split(/\n\s*\n/).map((b) => b.split("\n").map((s) => s.trim()).filter(Boolean)).filter((b) => b.length).map((b) => ({ Baslik: b[0], Satirlar: b.slice(1) }));
+const HARF = "ABCD";
+const soruMetni = (s) => s.map((x) => [x.Soru, ...x.Secenekler, HARF[x.Dogru - 1] || "A"].join(" | ")).join("\n");
+const metindenSoru = (t) => t.split("\n").map((s) => s.split("|").map((x) => x.trim())).filter((p) => p.length >= 4).map((p) => {
+  const son = p[p.length - 1].toUpperCase(); const harf = HARF.indexOf(son);
+  const sec = (harf >= 0 ? p.slice(1, -1) : p.slice(1)).slice(0, 4);
+  return { Soru: p[0], Secenekler: sec, Dogru: Math.min(sec.length, Math.max(1, harf + 1)) };
+});
+const muzikMetni = (l) => l.map((m) => `${m.sanatci} - ${m.ad}${m.url ? " | " + m.url : m.dosya ? " | dosya:" + m.dosya : ""}`).join("\n");
+const metindenMuzik = (t) => t.split("\n").map((s) => s.trim()).filter(Boolean).map((s) => {
+  const [ad, url] = s.split("|").map((x) => (x || "").trim()); const i = ad.indexOf(" - ");
+  const dosya = url && url.startsWith("dosya:") ? url.slice(6) : "";
+  const link = dosya ? "" : url || "";
+  return i > 0 ? { sanatci: ad.slice(0, i), ad: ad.slice(i + 3), url: link, dosya } : { sanatci: "", ad, url: link, dosya };
+});
+
+// ---------- çizim
+function ciz(metinlerDe) {
+  if (!D) return;
+  document.querySelectorAll("#kameraBtn button").forEach((b) => b.classList.toggle("secili", b.dataset.k === D.kamera));
+  const pb = $("panelBtn"); pb.innerHTML = "";
+  [{ Baslik: "KAPAT" }, ...D.paneller].forEach((p, i) => {
+    const b = document.createElement("button"); b.textContent = p.Baslik.slice(0, 14); b.classList.toggle("secili", D.panel === i);
+    b.onclick = () => ayar({ panel: i }); pb.appendChild(b);
+  });
+  const m = D.muzik, parca = m.liste[m.sira];
+  $("calanAd").textContent = parca ? `${parca.sanatci} — ${parca.ad}${m.caliyor ? "" : "  (duraklatıldı)"}` : "—";
+  $("mSes").value = m.ses;
+  const ml = $("mListe"); ml.innerHTML = "";
+  m.liste.forEach((x, i) => {
+    const d = document.createElement("div"); d.className = i === m.sira ? "aktif" : "";
+    d.innerHTML = `<span>${i + 1}.</span><span>${esc(x.sanatci)} — ${esc(x.ad)}</span>${x.url || x.dosya ? "" : '<span class="not">(link yok)</span>'}`;
+    d.onclick = () => ayar({ muzik: { ...m, sira: i, caliyor: true, surum: m.surum + 1 } }); ml.appendChild(d);
+  });
+  const ka = $("katmanAyar"); ka.innerHTML = "";
+  const adlar = { logo: "Logo", sayac: "Sayaç", altYazi: "Konuşmacı yazısı", panel: "Paneller", test: "Bilgi testi", muzikBar: "Şimdi Çalıyor çubuğu" };
+  for (const k in adlar) {
+    const l = document.createElement("label"); l.innerHTML = `<input type="checkbox" ${D.obsKatman[k] ? "checked" : ""}> ${adlar[k]}`;
+    l.querySelector("input").onchange = (e) => ayar({ obsKatman: { ...D.obsKatman, [k]: e.target.checked } }); ka.appendChild(l);
+  }
+  if (metinlerDe) {
+    $("panelMetin").value = panelMetni(D.paneller);
+    $("soruMetin").value = soruMetni(D.sorular);
+    $("mMetin").value = muzikMetni(m.liste);
+  }
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function sureYaz(sn) {
+  if (sn <= 0) return "TMT AÇILDI";
+  const s = Math.floor(sn / 3600), d = Math.floor((sn % 3600) / 60), n = Math.floor(sn % 60);
+  return (s ? s + "s " : "") + String(d).padStart(2, "0") + ":" + String(n).padStart(2, "0");
+}
+setInterval(() => {
+  if (!D) return;
+  $("sayacGoster").textContent = D.sayacBitis > 0 ? sureYaz(D.sayacBitis - (Date.now() / 1000 + zamanFark)) : "kapalı";
+}, 250);
+
+let ilk = true;
+async function yenile() {
+  const r = await api("/api/panel/durum");
+  D = r.durum; C = r.canli; zamanFark = r.zaman - Date.now() / 1000;
+  if (r.katmanAnahtar && r.katmanAnahtar !== katmanAnahtar) { katmanAnahtar = r.katmanAnahtar; $("katmanLink").textContent = location.origin + "/overlay?k=" + katmanAnahtar; }
+  $("sunucuSay").textContent = C.sunucuSayisi; $("oyuncuSay").textContent = C.oyuncular;
+  $("robloxNokta").className = "nokta " + (C.sunucuSayisi > 0 ? "ok" : "");
+  const k = D.konusmaciElle ? D.konusmaci : C.konusmaci;
+  $("konusmaciGoster").textContent = k && k.isim ? `${k.isim} · ${k.unvan || ""}${D.konusmaciElle ? " (elle)" : " (kürsü)"}` : "Kürsüde kimse yok";
+  $("soruGoster").textContent = C.soru ? `Soru ${C.soru.no}: ${C.soru.soru}${C.soru.sonuc ? " — " + C.soru.sonuc : ""}` : "Soru yok";
+  ciz(ilk); ilk = false;
+  obsOtomatik(); obsMuzik();
+}
+setInterval(() => yenile().catch(() => {}), 1500);
+
+// ---------- düğmeler
+$("sayacBaslat").onclick = () => { const dk = Number($("sayacDk").value); if (dk > 0) ayar({ sayacBitis: Math.floor(Date.now() / 1000 + zamanFark + dk * 60) }); };
+$("sayacSaatBtn").onclick = () => { const t = new Date($("sayacSaat").value).getTime(); if (t) ayar({ sayacBitis: Math.floor(t / 1000) }); };
+$("sayacKapat").onclick = () => ayar({ sayacBitis: 0 });
+document.querySelectorAll("#kameraBtn button").forEach((b) => (b.onclick = () => ayar({ kamera: b.dataset.k })));
+$("kAyarla").onclick = () => ayar({ konusmaciElle: true, konusmaci: { isim: $("kIsim").value.slice(0, 40), unvan: $("kUnvan").value.slice(0, 60) } });
+$("kOto").onclick = () => ayar({ konusmaciElle: false });
+$("panelKaydet").onclick = () => ayar({ paneller: metindenPanel($("panelMetin").value) });
+$("soruKaydet").onclick = () => ayar({ sorular: metindenSoru($("soruMetin").value) });
+$("soruSonraki").onclick = () => komut("SonrakiSoru");
+$("soruSkor").onclick = () => komut("SkorGoster");
+$("soruSifirla").onclick = () => { if (confirm("Puanlar sıfırlansın mı?")) komut("TestSifirla"); };
+const mz = (deg) => ayar({ muzik: { ...D.muzik, ...deg } });
+$("mCal").onclick = () => mz({ caliyor: !D.muzik.caliyor });
+$("mSonraki").onclick = () => mz({ sira: (D.muzik.sira + 1) % D.muzik.liste.length, surum: D.muzik.surum + 1, caliyor: true });
+$("mOnceki").onclick = () => mz({ sira: (D.muzik.sira - 1 + D.muzik.liste.length) % D.muzik.liste.length, surum: D.muzik.surum + 1, caliyor: true });
+$("mSes").onchange = (e) => mz({ ses: Number(e.target.value) });
+$("mKaydet").onclick = () => mz({ liste: metindenMuzik($("mMetin").value), sira: 0, surum: D.muzik.surum + 1 });
+$("katmanKopya").onclick = () => navigator.clipboard.writeText($("katmanLink").textContent);
+let eggOnay = 0;
+$("eggBtn").onclick = () => {
+  if (Date.now() - eggOnay > 3000) { eggOnay = Date.now(); $("eggBtn").textContent = "EMİN MİSİN? TEKRAR BAS"; setTimeout(() => ($("eggBtn").textContent = "EASTER EGG"), 3000); return; }
+  eggOnay = 0; $("eggBtn").textContent = "EASTER EGG"; komut("Egg");
+};
+
+// ---------- OBS WebSocket v5
+let obs = null, obsIstek = 0, obsBekleyen = {}, obsSahneListe = [], obsSonSahne = "";
+// ---------- OBS müzik (Medya Kaynağı)
+$("mKaynak").value = localStorage.getItem("mKaynak") || "TMT Muzik";
+$("mKlasor").value = localStorage.getItem("mKlasor") || "";
+$("mKaynak").onchange = (e) => localStorage.setItem("mKaynak", e.target.value);
+$("mKlasor").onchange = (e) => localStorage.setItem("mKlasor", e.target.value);
+$("mKlasorSec").onclick = () => $("mKlasorInput").click();
+$("mKlasorInput").onchange = (e) => {
+  const dosyalar = [...e.target.files].filter((f) => /\.(mp3|wav|ogg|m4a|flac)$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, "tr", { numeric: true }));
+  if (!dosyalar.length) return alert("Klasörde müzik dosyası yok");
+  const liste = dosyalar.map((f) => ({ sanatci: "Eurovision 2025", ad: f.name.replace(/\.[^.]+$/, "").replace(/^\d+\s*[-_.]\s*/, ""), dosya: f.name, url: "" }));
+  mz({ liste, sira: 0, surum: D.muzik.surum + 1 });
+};
+let obsMuzikSurum = -1, obsMuzikCaliyor = null;
+async function obsMuzik() {
+  if (!obs || obs.readyState !== 1 || !D) return;
+  const m = D.muzik, p = m.liste[m.sira], ad = $("mKaynak").value, klasor = $("mKlasor").value.replace(/[\\/]+$/, "");
+  if (!p || !p.dosya || !klasor || !ad) return;
+  try {
+    if (m.surum !== obsMuzikSurum) {
+      obsMuzikSurum = m.surum; obsMuzikCaliyor = null;
+      await obsGonder("SetInputSettings", { inputName: ad, inputSettings: { is_local_file: true, local_file: klasor + "\\" + p.dosya, looping: false, restart_on_activate: false, close_when_inactive: false } });
+      await obsGonder("TriggerMediaInputAction", { inputName: ad, mediaAction: m.caliyor ? "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART" : "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP" });
+      obsMuzikCaliyor = m.caliyor;
+    }
+    if (m.caliyor !== obsMuzikCaliyor) {
+      obsMuzikCaliyor = m.caliyor;
+      await obsGonder("TriggerMediaInputAction", { inputName: ad, mediaAction: m.caliyor ? "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY" : "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE" });
+    }
+    await obsGonder("SetInputVolume", { inputName: ad, inputVolumeMul: Number(m.ses) || 0 });
+  } catch (e) { obsDurum("müzik kaynağı: " + e.message, false); }
+}
+
+const OLAYLAR = { Serbest: "Kamera: Serbest", Oto: "Kamera: Sinematik", Sahne: "Kamera: Sahne", test: "Bilgi testi sırasında", egg: "Easter egg sırasında" };
+let kurallar = JSON.parse(localStorage.getItem("obsKurallar") || "{}");
+$("obsAdres").value = localStorage.getItem("obsAdres") || "ws://127.0.0.1:4455";
+$("obsOto").checked = localStorage.getItem("obsOto") === "1";
+$("obsOto").onchange = (e) => localStorage.setItem("obsOto", e.target.checked ? "1" : "0");
+
+async function sha256b64(t) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return btoa(String.fromCharCode(...new Uint8Array(h)));
+}
+function obsGonder(requestType, requestData) {
+  return new Promise((ok, red) => {
+    if (!obs || obs.readyState !== 1) return red(new Error("bağlı değil"));
+    const requestId = String(++obsIstek); obsBekleyen[requestId] = { ok, red };
+    obs.send(JSON.stringify({ op: 6, d: { requestType, requestId, requestData } }));
+  });
+}
+function obsDurum(t, ok) { $("obsDurum").textContent = t; $("obsNokta").className = "nokta " + (ok ? "ok" : ok === false ? "hata" : ""); }
+$("obsBaglan").onclick = () => {
+  localStorage.setItem("obsAdres", $("obsAdres").value);
+  try { obs && obs.close(); } catch {}
+  obs = new WebSocket($("obsAdres").value);
+  obsDurum("bağlanıyor...");
+  obs.onmessage = async (e) => {
+    const m = JSON.parse(e.data);
+    if (m.op === 0) {
+      const d = { rpcVersion: 1, eventSubscriptions: 4 | 256 };
+      if (m.d.authentication) {
+        const gizli = await sha256b64($("obsSifre").value + m.d.authentication.salt);
+        d.authentication = await sha256b64(gizli + m.d.authentication.challenge);
+      }
+      obs.send(JSON.stringify({ op: 1, d }));
+    } else if (m.op === 2) {
+      obsDurum("bağlı", true); sahneleriAl(); obsMuzikSurum = -1; obsMuzik();
+    } else if (m.op === 7) {
+      const b = obsBekleyen[m.d.requestId]; delete obsBekleyen[m.d.requestId];
+      if (b) m.d.requestStatus.result ? b.ok(m.d.responseData || {}) : b.red(new Error(m.d.requestStatus.comment || "hata"));
+    } else if (m.op === 5 && m.d.eventType === "MediaInputPlaybackEnded" && m.d.eventData.inputName === $("mKaynak").value) {
+      if (D && D.muzik.liste.length) mz({ sira: (D.muzik.sira + 1) % D.muzik.liste.length, surum: D.muzik.surum + 1, caliyor: true });
+    } else if (m.op === 5 && m.d.eventType === "CurrentProgramSceneChanged") {
+      obsSonSahne = m.d.eventData.sceneName; sahneDugmeleri();
+    }
+  };
+  obs.onclose = () => obsDurum("bağlı değil", false);
+  obs.onerror = () => obsDurum("bağlanamadı (şifre/port?)", false);
+};
+async function sahneleriAl() {
+  const r = await obsGonder("GetSceneList");
+  obsSahneListe = r.scenes.map((s) => s.sceneName).reverse(); obsSonSahne = r.currentProgramSceneName;
+  sahneDugmeleri(); kuralCiz();
+}
+function sahneDugmeleri() {
+  const k = $("obsSahneler"); k.innerHTML = "";
+  obsSahneListe.forEach((s) => {
+    const b = document.createElement("button"); b.textContent = s; b.classList.toggle("secili", s === obsSonSahne);
+    b.onclick = () => obsGonder("SetCurrentProgramScene", { sceneName: s }); k.appendChild(b);
+  });
+}
+function kuralCiz() {
+  const k = $("obsKurallar"); k.innerHTML = "";
+  for (const o in OLAYLAR) {
+    const l = document.createElement("label"); l.style.margin = "4px 0";
+    l.innerHTML = `<span style="width:150px">${OLAYLAR[o]}</span><select><option value="">(değiştirme)</option>${obsSahneListe.map((s) => `<option ${kurallar[o] === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>`;
+    l.querySelector("select").onchange = (e) => { kurallar[o] = e.target.value; localStorage.setItem("obsKurallar", JSON.stringify(kurallar)); };
+    k.appendChild(l);
+  }
+}
+let obsHedefSon = "";
+function obsOtomatik() {
+  if (!$("obsOto").checked || !obs || obs.readyState !== 1 || !D) return;
+  const simdi = Date.now() / 1000 + zamanFark;
+  let olay = D.kamera;
+  if (C.soru && !C.soru.sonuc) olay = "test";
+  if (C.egg && simdi < C.egg.bas + C.egg.sure + 2) olay = "egg";
+  const hedef = kurallar[olay];
+  if (hedef && hedef !== obsHedefSon) { obsHedefSon = hedef; obsGonder("SetCurrentProgramScene", { sceneName: hedef }).catch(() => {}); }
+  if (!hedef) obsHedefSon = "";
+}
+$("obsYayin").onclick = () => obsGonder("ToggleStream").catch((e) => alert(e.message));
+$("obsKayit").onclick = () => obsGonder("ToggleRecord").catch((e) => alert(e.message));
+
+if (SIFRE) yenile().then(() => ($("giris").style.display = "none")).catch(() => {});
+</script>
+</body>
+</html>

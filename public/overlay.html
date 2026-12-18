@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>TMT Tören Katmanı</title>
+<style>
+  :root { --altin:#d4af37; --koyu:rgba(12,14,18,.92); }
+  html, body { margin:0; width:1920px; height:1080px; overflow:hidden; background:transparent; font-family:"Montserrat","Segoe UI",sans-serif; color:#fff; }
+  #sahne { position:absolute; inset:0; }
+  .gizli { opacity:0 !important; pointer-events:none; }
+  .gecis { transition:opacity .5s, transform .6s cubic-bezier(.2,.9,.2,1); }
+  .kart { background:linear-gradient(180deg,rgba(28,31,38,.95),var(--koyu)); }
+
+  #logo { position:absolute; left:50%; top:18px; width:150px; transform:translateX(-50%); filter:drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+  #sayac { position:absolute; left:50%; top:178px; transform:translateX(-50%); padding:12px 30px; border-bottom:3px solid var(--altin); font-weight:800; font-size:30px; letter-spacing:2px; white-space:nowrap; }
+
+  #alt { position:absolute; left:60px; bottom:90px; width:680px; height:118px; display:flex; align-items:center; gap:20px; border-left:7px solid var(--altin); transform:translateX(-820px); }
+  #alt.acik { transform:none; }
+  #altFoto { width:96px; height:96px; margin-left:12px; object-fit:cover; background:#222; }
+  #altIsim { font-size:40px; font-weight:800; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:540px; }
+  #altUnvan { font-size:24px; color:var(--altin); text-transform:uppercase; margin-top:4px; }
+
+  #panel { position:absolute; left:50%; top:50%; width:820px; transform:translate(-50%,-50%) scale(.96); border:2px solid rgba(212,175,55,.7); padding:34px 46px; }
+  #panel.acik { transform:translate(-50%,-50%); }
+  #panelBaslik { text-align:center; color:var(--altin); font-size:44px; font-weight:900; letter-spacing:3px; }
+  #panelCizgi { width:60%; height:3px; background:var(--altin); margin:14px auto 24px; }
+  #panelSatir div { font-size:30px; margin:10px 0; opacity:0; transform:translateX(-20px); animation:gir .45s forwards; }
+  @keyframes gir { to { opacity:1; transform:none; } }
+
+  #soru { position:absolute; left:50%; bottom:60px; width:1000px; transform:translateX(-50%); border:2px solid rgba(212,175,55,.6); padding:22px 26px 30px; }
+  #soruYazi { font-size:32px; font-weight:800; text-align:center; margin-bottom:18px; }
+  #secenek { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  #secenek div { background:#232831; padding:16px 18px; font-size:26px; font-weight:700; }
+  #secenek div.dogru { background:#1f7a43; }
+  #soruCubuk { position:absolute; left:0; bottom:0; height:6px; background:var(--altin); }
+
+  #muzik { position:absolute; right:40px; bottom:40px; display:flex; align-items:center; gap:16px; padding:14px 22px; border-right:5px solid var(--altin); max-width:620px; }
+  #ekolayzer { display:flex; gap:4px; align-items:flex-end; height:34px; }
+  #ekolayzer i { width:6px; background:var(--altin); animation:zipla 1s infinite ease-in-out; }
+  #ekolayzer i:nth-child(2){animation-delay:.2s} #ekolayzer i:nth-child(3){animation-delay:.4s} #ekolayzer i:nth-child(4){animation-delay:.1s}
+  #muzik.durdu #ekolayzer i { animation-play-state:paused; }
+  @keyframes zipla { 0%,100% { height:8px } 50% { height:34px } }
+  #muzikEtiket { font-size:14px; color:var(--altin); letter-spacing:3px; font-weight:800; }
+  #muzikAd { font-size:24px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:520px; }
+
+  #egg { position:absolute; inset:0; }
+  #eggKirmizi { position:absolute; inset:0; background:radial-gradient(circle,rgba(200,0,20,0) 30%,rgba(200,0,20,.75)); opacity:0; }
+  #eggFlas { position:absolute; inset:0; background:#fff; opacity:0; }
+  #eggUyari { position:absolute; top:140px; width:100%; text-align:center; font-size:64px; font-weight:900; color:#ffdc3c; text-shadow:0 0 18px #000, 0 4px 0 #000; }
+  #eggSayi { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:340px; font-weight:900; text-shadow:0 0 30px #000, 0 8px 0 #000; }
+  #eggLogo { position:absolute; top:50%; left:50%; width:620px; transform:translate(-50%,-50%) scale(3); opacity:0; transition:transform .8s cubic-bezier(.3,1.6,.5,1), opacity .4s; }
+  #eggLogo.vur { transform:translate(-50%,-50%) scale(1); opacity:1; }
+  .salla { animation:salla .12s infinite; }
+  @keyframes salla { 0%{transform:translate(0,0)} 25%{transform:translate(-14px,9px)} 50%{transform:translate(12px,-10px)} 75%{transform:translate(-9px,-7px)} 100%{transform:translate(10px,8px)} }
+  .patla { animation:patla .4s; }
+  @keyframes patla { 0%{transform:translate(-50%,-50%) scale(1.6)} 100%{transform:translate(-50%,-50%) scale(1)} }
+</style>
+</head>
+<body>
+<div id="sahne">
+  <img id="logo" class="gecis" src="/logo.png" alt="">
+  <div id="sayac" class="kart gecis gizli"></div>
+  <div id="alt" class="kart gecis"><img id="altFoto" alt=""><div><div id="altIsim"></div><div id="altUnvan"></div></div></div>
+  <div id="panel" class="kart gecis gizli"><div id="panelBaslik"></div><div id="panelCizgi"></div><div id="panelSatir"></div></div>
+  <div id="soru" class="kart gecis gizli"><div id="soruYazi"></div><div id="secenek"></div><div id="soruCubuk"></div></div>
+  <div id="muzik" class="kart gecis gizli"><div id="ekolayzer"><i></i><i></i><i></i><i></i></div><div><div id="muzikEtiket">ŞİMDİ ÇALIYOR</div><div id="muzikAd"></div></div></div>
+  <div id="egg" class="gizli"><div id="eggKirmizi"></div><div id="eggUyari"></div><div id="eggSayi"></div><img id="eggLogo" src="/logo.png" alt=""><div id="eggFlas"></div></div>
+</div>
+<audio id="ses" preload="auto"></audio>
+<script>
+const $ = (id) => document.getElementById(id);
+const K = new URLSearchParams(location.search).get("k") || "";
+let fark = 0, V = null, sonSurum = -1, sonPanel = "", sonKonusmaci = "", sonSoru = "";
+const goster = (el, acik) => el.classList.toggle("gizli", !acik);
+const simdi = () => Date.now() / 1000 + fark;
+
+function sayacMetni(kalan) {
+  if (kalan <= 0) return "TMT AÇILDI!";
+  if (kalan >= 3600) return `TMT AÇILMASINA ${Math.floor(kalan / 3600)} SAAT ${Math.floor((kalan % 3600) / 60)} DAKİKA KALDI`;
+  if (kalan >= 60) return `TMT AÇILMASINA ${Math.ceil(kalan / 60)} DAKİKA KALDI`;
+  return `TMT AÇILMASINA ${Math.ceil(kalan)} SANİYE KALDI`;
+}
+
+async function cek() {
+  try {
+    const r = await fetch("/api/overlay?k=" + encodeURIComponent(K), { cache: "no-store" });
+    if (!r.ok) return;
+    V = await r.json(); fark = V.zaman - Date.now() / 1000;
+    uygula();
+  } catch {}
+}
+
+function uygula() {
+  const kt = V.katman || {};
+  goster($("logo"), kt.logo && !eggAktif());
+  // konuşmacı
+  const k = V.konusmaci || {};
+  const kAnahtar = (k.isim || "") + "|" + (k.unvan || "");
+  if (kAnahtar !== sonKonusmaci) {
+    sonKonusmaci = kAnahtar;
+    $("alt").classList.remove("acik");
+    if (k.isim) setTimeout(() => {
+      $("altIsim").textContent = k.isim; $("altUnvan").textContent = k.unvan || "";
+      $("altFoto").src = k.id ? `https://www.roblox.com/headshot-thumbnail/image?userId=${k.id}&width=150&height=150&format=png` : "/logo.png";
+      $("alt").classList.add("acik");
+    }, 450);
+  }
+  $("alt").style.display = kt.altYazi ? "" : "none";
+  const s = V.soru;
+  const soruAcik = !!s && (!s.sonuc || simdi() - (s.sonucZaman || 0) < 5);
+  // panel / skor
+  const sk = V.skor;
+  const skorAcik = sk && sk.zaman && simdi() - sk.zaman < 10;
+  const p = skorAcik ? { Baslik: "SKOR TABLOSU", Satirlar: (sk.liste.length ? sk.liste : [["Henüz puan yok", 0]]).map((x, i) => `${i + 1}.  ${x[0]}  —  ${x[1]} puan`) } : V.panel;
+  const pAnahtar = JSON.stringify(p);
+  if (pAnahtar !== sonPanel) {
+    sonPanel = pAnahtar;
+    if (p) {
+      $("panelBaslik").textContent = p.Baslik;
+      $("panelSatir").innerHTML = "";
+      p.Satirlar.forEach((s, i) => { const d = document.createElement("div"); d.textContent = "▸  " + s; d.style.animationDelay = i * 0.15 + "s"; $("panelSatir").appendChild(d); });
+    }
+  }
+  goster($("panel"), kt.panel && !!p && !soruAcik); $("panel").classList.toggle("acik", !!p);
+  // soru
+  if (s && soruAcik) {
+    const a = JSON.stringify([s.no, s.sonuc]);
+    if (a !== sonSoru) {
+      sonSoru = a;
+      $("soruYazi").textContent = s.sonuc ? `${s.sonuc}` : `SORU ${s.no}  ·  ${s.soru}`;
+      $("secenek").innerHTML = "";
+      (s.secenekler || []).forEach((x, i) => { const d = document.createElement("div"); d.textContent = "ABCD"[i] + ")  " + x; if (s.sonuc && s.dogru === i + 1) d.className = "dogru"; $("secenek").appendChild(d); });
+    }
+    const kalan = Math.max(0, s.bitis - simdi());
+    $("soruCubuk").style.width = s.sonuc ? "0" : Math.min(100, (kalan / (s.sure || 15)) * 100) + "%";
+  }
+  goster($("soru"), kt.test && soruAcik);
+  // müzik
+  muzikUygula(kt.muzikBar);
+}
+
+function muzikUygula(barAcik) {
+  const m = V.muzik; if (!m) return;
+  const parca = m.liste[m.sira];
+  const a = $("ses");
+  if (m.surum !== sonSurum) {
+    sonSurum = m.surum;
+    a.src = parca && parca.url ? parca.url : "";
+  }
+  a.volume = Math.max(0, Math.min(1, m.ses ?? 0.5));
+  if (m.caliyor && a.src && a.paused) a.play().catch(() => {});
+  if (!m.caliyor && !a.paused) a.pause();
+  $("muzikAd").textContent = parca ? `${parca.sanatci} — ${parca.ad}` : "";
+  $("muzik").classList.toggle("durdu", !m.caliyor);
+  goster($("muzik"), barAcik && !!parca && m.caliyor && !eggAktif());
+}
+$("ses").onended = () => fetch(`/api/overlay/sonraki?k=${encodeURIComponent(K)}&surum=${sonSurum}`, { method: "POST" }).then(cek);
+$("ses").onerror = () => { if (V && V.muzik && V.muzik.caliyor && $("ses").src) $("ses").onended(); };
+
+// ---------- easter egg
+const UYARI = ["⚠ GİZLİ OPERASYON BAŞLADI ⚠", "⚠ SİSTEM İHLALİ ⚠", "⚠ TMT AKTİF EDİLİYOR ⚠"];
+const ESPRI = ["KOMUTAN KAHVESİNİ DÖKTÜ!", "ER AHMET YİNE GEÇ KALDI!", "SAHNE TİTRİYOR!!", "KÜRSÜ UÇTU!", "SANDALYELERİ TUTUN!", "TMT GELİYOOOR!", "HERKES SIRAYA... ÇABUK!"];
+const eggAktif = () => V && V.egg && simdi() < V.egg.bas + V.egg.sure + 1;
+let sonSayi = null;
+function eggKare() {
+  requestAnimationFrame(eggKare);
+  const egg = $("egg");
+  if (!eggAktif()) { egg.classList.add("gizli"); document.body.classList.remove("salla"); $("eggLogo").classList.remove("vur"); sonSayi = null; return; }
+  egg.classList.remove("gizli");
+  const g = simdi() - V.egg.bas, sure = V.egg.sure, sonu = sure - 6;
+  if (g < 4) {
+    $("eggUyari").textContent = UYARI[Math.floor(g / 0.65) % UYARI.length];
+    $("eggKirmizi").style.opacity = (Math.sin(g * 9) + 1) / 2;
+    $("eggSayi").textContent = "";
+  } else if (g < sonu) {
+    document.body.classList.add("salla");
+    const n = Math.ceil(sonu - g);
+    if (n !== sonSayi) {
+      sonSayi = n; $("eggSayi").textContent = n;
+      $("eggSayi").classList.remove("patla"); void $("eggSayi").offsetWidth; $("eggSayi").classList.add("patla");
+      $("eggUyari").textContent = ESPRI[Math.floor(Math.random() * ESPRI.length)];
+      $("eggFlas").style.transition = "none"; $("eggFlas").style.opacity = 0.5;
+      requestAnimationFrame(() => { $("eggFlas").style.transition = "opacity .35s"; $("eggFlas").style.opacity = 0; });
+    }
+    $("eggKirmizi").style.opacity = 0.35 + 0.35 * Math.abs(Math.sin(g * 5));
+  } else {
+    $("eggSayi").textContent = ""; $("eggUyari").textContent = "";
+    if (!$("eggLogo").classList.contains("vur")) {
+      $("eggLogo").classList.add("vur");
+      $("eggFlas").style.transition = "none"; $("eggFlas").style.opacity = 1;
+      requestAnimationFrame(() => { $("eggFlas").style.transition = "opacity 1.2s"; $("eggFlas").style.opacity = 0; });
+    }
+    if (g > sure - 1.5) document.body.classList.remove("salla");
+  }
+}
+requestAnimationFrame(eggKare);
+
+setInterval(() => {
+  if (!V) return;
+  const kt = V.katman || {};
+  const acik = kt.sayac && V.sayacBitis > 0 && !eggAktif();
+  goster($("sayac"), acik);
+  if (acik) $("sayac").textContent = sayacMetni(V.sayacBitis - simdi());
+}, 250);
+cek(); setInterval(cek, 1000);
+</script>
+</body>
+</html>
