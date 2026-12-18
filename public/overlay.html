@@ -54,10 +54,43 @@
   @keyframes salla { 0%{transform:translate(0,0)} 25%{transform:translate(-14px,9px)} 50%{transform:translate(12px,-10px)} 75%{transform:translate(-9px,-7px)} 100%{transform:translate(10px,8px)} }
   .patla { animation:patla .4s; }
   @keyframes patla { 0%{transform:translate(-50%,-50%) scale(1.6)} 100%{transform:translate(-50%,-50%) scale(1)} }
+  /* ---- YAYIN EKRANLARI */
+  #ekran { position:absolute; inset:0; z-index:30; overflow:hidden; opacity:0; transition:opacity .8s; background:radial-gradient(ellipse at 30% 20%,#3b1a5c 0%,#14101f 55%,#07060b 100%); }
+  #ekran.acik { opacity:1; }
+  #ekran::before { content:""; position:absolute; inset:-50%; background:conic-gradient(from 0deg,transparent 0 20deg,rgba(255,140,40,.10) 25deg,transparent 35deg 110deg,rgba(150,70,255,.12) 120deg,transparent 135deg 220deg,rgba(212,175,55,.10) 230deg,transparent 245deg); animation:don 18s linear infinite; }
+  #ekran::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px); pointer-events:none; }
+  @keyframes don { to { transform:rotate(360deg); } }
+  .parca { position:absolute; bottom:-20px; width:6px; height:6px; background:var(--altin); border-radius:50%; opacity:.7; animation:yuksel linear infinite; box-shadow:0 0 12px var(--altin); }
+  @keyframes yuksel { to { transform:translateY(-1150px); opacity:0; } }
+  #ekranIc { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; }
+  #ekranLogo { width:340px; filter:drop-shadow(0 0 40px rgba(255,140,40,.55)); animation:nabiz 2.4s ease-in-out infinite; }
+  @keyframes nabiz { 50% { transform:scale(1.06); filter:drop-shadow(0 0 70px rgba(160,80,255,.8)); } }
+  #ekranBaslik { margin-top:34px; font-size:92px; font-weight:900; letter-spacing:14px; background:linear-gradient(90deg,#fff,var(--altin),#ff8c28,#fff); background-size:300% 100%; -webkit-background-clip:text; color:transparent; animation:parla 4s linear infinite; }
+  @keyframes parla { to { background-position:300% 0; } }
+  #ekranAlt { margin-top:14px; font-size:34px; font-weight:700; letter-spacing:6px; color:#d9d2e9; }
+  #ekranSayac { margin-top:30px; font-size:120px; font-weight:900; letter-spacing:6px; font-variant-numeric:tabular-nums; text-shadow:0 0 30px rgba(255,140,40,.6); }
+  #ekranCizgi { position:absolute; left:0; right:0; bottom:120px; height:3px; background:linear-gradient(90deg,transparent,var(--altin),transparent); animation:tara 3s ease-in-out infinite; z-index:2; }
+  @keyframes tara { 0%,100% { transform:scaleX(.2); opacity:.4; } 50% { transform:scaleX(1); opacity:1; } }
+  #stinger { position:absolute; inset:0; pointer-events:none; z-index:50; }
+  #stinger i { position:absolute; top:-20%; height:140%; width:70%; transform:skewX(-18deg) translateX(-180%); }
+  #stinger i:nth-child(1) { background:#ff8c28; } #stinger i:nth-child(2) { background:#6a2bbd; } #stinger i:nth-child(3) { background:#0b0a10; }
+  #stinger img { position:absolute; left:50%; top:50%; width:300px; transform:translate(-50%,-50%) scale(0); }
+  #stinger.oyna i { animation:sup 1.3s cubic-bezier(.7,0,.3,1) forwards; }
+  #stinger.oyna i:nth-child(2) { animation-delay:.07s; } #stinger.oyna i:nth-child(3) { animation-delay:.14s; }
+  #stinger.oyna img { animation:stLogo 1.3s ease forwards; }
+  @keyframes sup { 0% { transform:skewX(-18deg) translateX(-180%); } 45%,55% { transform:skewX(-18deg) translateX(20%); } 100% { transform:skewX(-18deg) translateX(240%); } }
+  @keyframes stLogo { 0%,30% { transform:translate(-50%,-50%) scale(0); } 45%,60% { transform:translate(-50%,-50%) scale(1); } 75%,100% { transform:translate(-50%,-50%) scale(0); } }
+  #bant { position:absolute; left:0; top:440px; width:100%; padding:26px 0; text-align:center; font-size:64px; font-weight:900; letter-spacing:12px; background:linear-gradient(90deg,transparent,rgba(106,43,189,.92) 20%,rgba(255,140,40,.92) 80%,transparent); transform:translateX(-110%); z-index:40; }
+  #bant.oyna { animation:bant 3s cubic-bezier(.6,0,.3,1) forwards; }
+  @keyframes bant { 0% { transform:translateX(-110%); } 20%,80% { transform:translateX(0); } 100% { transform:translateX(110%); } }
+  #muzik { z-index:35; }
 </style>
 </head>
 <body>
 <div id="sahne">
+  <div id="ekran"><div id="parcalar"></div><div id="ekranIc"><img id="ekranLogo" src="/logo.png" alt=""><div id="ekranBaslik"></div><div id="ekranAlt"></div><div id="ekranSayac"></div></div><div id="ekranCizgi"></div></div>
+  <div id="bant"></div>
+  <div id="stinger"><i></i><i></i><i></i><img src="/logo.png" alt=""></div>
   <img id="logo" class="gecis" src="/logo.png" alt="">
   <div id="sayac" class="kart gecis gizli"></div>
   <div id="alt" class="kart gecis"><img id="altFoto" alt=""><div><div id="altIsim"></div><div id="altUnvan"></div></div></div>
@@ -90,9 +123,35 @@ async function cek() {
   } catch {}
 }
 
+const EKRAN = {
+  basliyor: ["YAYIN BAŞLIYOR", "TMT AÇILIŞ TÖRENİ · BİRAZDAN BURADAYIZ"],
+  ara: ["KISA BİR ARA", "BİRAZDAN DEVAM EDİYORUZ"],
+  bitis: ["TEŞEKKÜRLER", "TMT'DE GÖRÜŞMEK ÜZERE · TÜRK MİLLİ TATBİKAT"],
+};
+const BANT = { soru: "BİLGİ TESTİ BAŞLIYOR", egg: "", konusma: "KÜRSÜDE KONUŞMA" };
+let sonEkran = null, sonAsama = null;
+(() => { const p = $("parcalar"); for (let i = 0; i < 40; i++) { const d = document.createElement("i"); d.className = "parca"; d.style.left = Math.random() * 100 + "%"; d.style.animationDuration = 6 + Math.random() * 10 + "s"; d.style.animationDelay = -Math.random() * 16 + "s"; const b = 3 + Math.random() * 6; d.style.width = d.style.height = b + "px"; p.appendChild(d); } })();
+function stinger() { const s = $("stinger"); s.classList.remove("oyna"); void s.offsetWidth; s.classList.add("oyna"); }
+function bant(t) { const b = $("bant"); b.textContent = t; b.classList.remove("oyna"); void b.offsetWidth; b.classList.add("oyna"); }
+function ekranUygula() {
+  const e = V.ekran || "canli", ac = !!EKRAN[e];
+  if (sonEkran !== null && e !== sonEkran) { stinger(); setTimeout(() => $("ekran").classList.toggle("acik", ac), 550); }
+  else $("ekran").classList.toggle("acik", ac);
+  if (ac) { $("ekranBaslik").textContent = EKRAN[e][0]; $("ekranAlt").textContent = EKRAN[e][1]; }
+  sonEkran = e;
+  if (sonAsama !== null && V.asama !== sonAsama && !ac && BANT[V.asama]) bant(BANT[V.asama]);
+  sonAsama = V.asama;
+}
+setInterval(() => {
+  if (!V) return;
+  const e = V.ekran || "canli";
+  $("ekranSayac").textContent = EKRAN[e] && V.sayacBitis > 0 ? (() => { const k = V.sayacBitis - simdi(); if (k <= 0) return "TMT AÇILDI!"; const sa = Math.floor(k / 3600), d = Math.floor((k % 3600) / 60), n = Math.floor(k % 60); return (sa ? sa + ":" : "") + String(d).padStart(2, "0") + ":" + String(n).padStart(2, "0"); })() : "";
+}, 250);
+
 function uygula() {
+  ekranUygula();
   const kt = V.katman || {};
-  goster($("logo"), kt.logo && !eggAktif());
+  goster($("logo"), kt.logo && !eggAktif() && !EKRAN[V.ekran]);
   // konuşmacı
   const k = V.konusmaci || {};
   const kAnahtar = (k.isim || "") + "|" + (k.unvan || "");
@@ -145,17 +204,17 @@ function muzikUygula(barAcik) {
   const a = $("ses");
   if (m.surum !== sonSurum) {
     sonSurum = m.surum;
-    a.src = parca && parca.url ? parca.url : "";
+    if (parca && parca.url) a.src = parca.url; else { a.pause(); a.removeAttribute("src"); a.load(); }
   }
   a.volume = Math.max(0, Math.min(1, m.ses ?? 0.5));
-  if (m.caliyor && a.src && a.paused) a.play().catch(() => {});
+  if (m.caliyor && a.getAttribute("src") && a.paused) a.play().catch(() => {});
   if (!m.caliyor && !a.paused) a.pause();
   $("muzikAd").textContent = parca ? `${parca.sanatci} — ${parca.ad}` : "";
   $("muzik").classList.toggle("durdu", !m.caliyor);
   goster($("muzik"), barAcik && !!parca && m.caliyor && !eggAktif());
 }
-$("ses").onended = () => fetch(`/api/overlay/sonraki?k=${encodeURIComponent(K)}&surum=${sonSurum}`, { method: "POST" }).then(cek);
-$("ses").onerror = () => { if (V && V.muzik && V.muzik.caliyor && $("ses").src) $("ses").onended(); };
+$("ses").onended = () => $("ses").getAttribute("src") && fetch(`/api/overlay/sonraki?k=${encodeURIComponent(K)}&surum=${sonSurum}`, { method: "POST" }).then(cek);
+$("ses").onerror = () => { if (V && V.muzik && V.muzik.caliyor && $("ses").getAttribute("src")) $("ses").onended(); };
 
 // ---------- easter egg
 const UYARI = ["⚠ GİZLİ OPERASYON BAŞLADI ⚠", "⚠ SİSTEM İHLALİ ⚠", "⚠ TMT AKTİF EDİLİYOR ⚠"];
@@ -199,7 +258,7 @@ setInterval(() => {
   if (!V) return;
   const kt = V.katman || {};
   const acik = kt.sayac && V.sayacBitis > 0 && !eggAktif();
-  goster($("sayac"), acik);
+  goster($("sayac"), acik && !(V && EKRAN[V.ekran]));
   if (acik) $("sayac").textContent = sayacMetni(V.sayacBitis - simdi());
 }, 250);
 cek(); setInterval(cek, 1000);

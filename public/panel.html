@@ -94,6 +94,14 @@
   </section>
 
   <section>
+    <h2>YAYIN EKRANI (OBS katmanı)</h2>
+    <div class="sira" id="ekranBtn"><button data-e="basliyor">YAYIN BAŞLIYOR</button><button data-e="canli">CANLI</button><button data-e="ara">ARA</button><button data-e="bitis">BİTİŞ</button></div>
+    <p class="not">Şu anki aşama: <b id="asamaGoster">—</b> · CANLI'da aşama oyundan otomatik gelir (bekleme / konuşma / soru / egg).</p>
+    <h2 style="margin-top:14px">DURUMA GÖRE MÜZİK</h2>
+    <label><input type="checkbox" id="dmAcik"> Aşama değişince müziği otomatik değiştir</label>
+    <div id="dmListe" style="display:grid;grid-template-columns:110px 1fr;gap:6px;margin-top:8px;align-items:center"></div>
+  </section>
+  <section>
     <h2>MÜZİK (OBS'te çalar · Şimdi Çalıyor çubuğu)</h2>
     <div class="kutu"><span class="not">ŞİMDİ ÇALIYOR</span><div class="buyuk" id="calanAd" style="font-size:16px">—</div></div>
     <div class="sira"><button id="mOnceki">◀◀</button><button id="mCal">▶ / ❚❚</button><button id="mSonraki">▶▶</button></div>
@@ -188,6 +196,21 @@ function ciz(metinlerDe) {
     d.innerHTML = `<span>${i + 1}.</span><span>${esc(x.sanatci)} — ${esc(x.ad)}</span>${x.url || x.dosya ? "" : '<span class="not">(link yok)</span>'}`;
     d.onclick = () => ayar({ muzik: { ...m, sira: i, caliyor: true, surum: m.surum + 1 } }); ml.appendChild(d);
   });
+  document.querySelectorAll("#ekranBtn button").forEach((b) => b.classList.toggle("secili", b.dataset.e === (D.ekran || "canli")));
+  const dm = D.durumMuzik || {}; $("dmAcik").checked = !!dm.acik;
+  const dl = $("dmListe");
+  if (metinlerDe || dl.dataset.n != m.liste.length) {
+    dl.dataset.n = m.liste.length; dl.innerHTML = "";
+    const ASAMA = { basliyor: "Yayın başlıyor", bekleme: "Bekleme", konusma: "Konuşma", soru: "Bilgi testi", egg: "Easter egg", ara: "Ara", bitis: "Bitiş" };
+    for (const k in ASAMA) {
+      const l = document.createElement("span"); l.textContent = ASAMA[k];
+      const sel = document.createElement("select"); sel.dataset.k = k;
+      sel.innerHTML = '<option value="-1">— değiştirme —</option>' + m.liste.map((x, i) => `<option value="${i}">${i + 1}. ${esc(x.ad)}</option>`).join("");
+      sel.onchange = () => ayar({ durumMuzik: { ...D.durumMuzik, [k]: Number(sel.value) } });
+      dl.append(l, sel);
+    }
+  }
+  dl.querySelectorAll("select").forEach((x) => { if (document.activeElement !== x) x.value = String(dm[x.dataset.k] ?? -1); });
   const ka = $("katmanAyar"); ka.innerHTML = "";
   const adlar = { logo: "Logo", sayac: "Sayaç", altYazi: "Konuşmacı yazısı", panel: "Paneller", test: "Bilgi testi", muzikBar: "Şimdi Çalıyor çubuğu" };
   for (const k in adlar) {
@@ -215,7 +238,9 @@ setInterval(() => {
 let ilk = true;
 async function yenile() {
   const r = await api("/api/panel/durum");
-  D = r.durum; C = r.canli; zamanFark = r.zaman - Date.now() / 1000;
+  D = r.durum; C = r.canli;
+  const AD = { basliyor: "YAYIN BAŞLIYOR", bekleme: "BEKLEME", konusma: "KONUŞMA", soru: "BİLGİ TESTİ", egg: "EASTER EGG", ara: "ARA", bitis: "BİTİŞ" };
+  $("asamaGoster").textContent = AD[r.asama] || r.asama || "—"; zamanFark = r.zaman - Date.now() / 1000;
   if (r.katmanAnahtar && r.katmanAnahtar !== katmanAnahtar) { katmanAnahtar = r.katmanAnahtar; $("katmanLink").textContent = location.origin + "/overlay?k=" + katmanAnahtar; }
   $("sunucuSay").textContent = C.sunucuSayisi; $("oyuncuSay").textContent = C.oyuncular;
   $("robloxNokta").className = "nokta " + (C.sunucuSayisi > 0 ? "ok" : "");
@@ -228,6 +253,8 @@ async function yenile() {
 setInterval(() => yenile().catch(() => {}), 1500);
 
 // ---------- düğmeler
+document.querySelectorAll("#ekranBtn button").forEach((b) => (b.onclick = () => ayar({ ekran: b.dataset.e })));
+$("dmAcik").onchange = (e) => ayar({ durumMuzik: { ...D.durumMuzik, acik: e.target.checked } });
 $("sayacBaslat").onclick = () => { const dk = Number($("sayacDk").value); if (dk > 0) ayar({ sayacBitis: Math.floor(Date.now() / 1000 + zamanFark + dk * 60) }); };
 $("sayacSaatBtn").onclick = () => { const t = new Date($("sayacSaat").value).getTime(); if (t) ayar({ sayacBitis: Math.floor(t / 1000) }); };
 $("sayacKapat").onclick = () => ayar({ sayacBitis: 0 });

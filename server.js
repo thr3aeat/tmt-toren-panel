@@ -56,6 +56,8 @@ const VARSAYILAN = {
     { Soru: "Örnek soru", Secenekler: ["A", "B", "C", "D"], Dogru: 1 },
   ],
   muzik: { liste: EUROVISION_2025, sira: 0, caliyor: false, ses: 0.5, surum: 0 },
+  ekran: "basliyor",
+  durumMuzik: { acik: true, basliyor: -1, bekleme: -1, konusma: -1, soru: -1, egg: -1, ara: -1, bitis: -1 },
   obsKatman: { logo: true, sayac: true, altYazi: true, panel: true, test: true, muzikBar: true },
 };
 
@@ -99,7 +101,26 @@ function govde(req) {
   });
 }
 
-const AYAR_ANAHTARLARI = ["sayacBitis", "kamera", "panel", "konusmaciElle", "konusmaci", "paneller", "sorular", "muzik", "obsKatman"];
+// ---- aşama: ekrana / oyundaki duruma göre; değişince o aşamanın müziğine geç
+function asama(c = canli()) {
+  if (durum.ekran && durum.ekran !== "canli") return durum.ekran;
+  if (c.egg) return "egg";
+  if (c.soru) return "soru";
+  if ((durum.konusmaciElle && durum.konusmaci.isim) || c.konusmaci) return "konusma";
+  return "bekleme";
+}
+let sonAsama = null;
+setInterval(() => {
+  const a = asama();
+  if (a === sonAsama) return;
+  sonAsama = a;
+  const dm = durum.durumMuzik || {}, m = durum.muzik, i = Number(dm[a]);
+  if (dm.acik && i >= 0 && i < m.liste.length && i !== m.sira) {
+    m.sira = i; m.surum++; m.caliyor = true; kaydet();
+  }
+}, 1000);
+
+const AYAR_ANAHTARLARI = ["sayacBitis", "kamera", "panel", "konusmaciElle", "konusmaci", "paneller", "sorular", "muzik", "obsKatman", "ekran", "durumMuzik"];
 const KOMUTLAR = new Set(["Egg", "SonrakiSoru", "Soru", "SkorGoster", "TestSifirla"]);
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png" };
 
@@ -124,7 +145,7 @@ http.createServer(async (req, res) => {
   // ---- Panel (şifreli)
   if (p.startsWith("/api/panel/")) {
     if (!esit(req.headers["x-sifre"], SIFRE)) return gonder(res, 401, { hata: "sifre" });
-    if (p === "/api/panel/durum") return gonder(res, 200, { durum, canli: canli(), zaman: Date.now() / 1000, katmanAnahtar: KATMAN_ANAHTAR });
+    if (p === "/api/panel/durum") return gonder(res, 200, { durum, canli: canli(), asama: asama(), zaman: Date.now() / 1000, katmanAnahtar: KATMAN_ANAHTAR });
     if (p === "/api/panel/ayar" && req.method === "POST") {
       const b = await govde(req);
       for (const k of AYAR_ANAHTARLARI) if (k in b) durum[k] = b[k];
@@ -162,6 +183,7 @@ http.createServer(async (req, res) => {
       soru: c.soru, skor: c.skor, egg: c.egg,
       muzik: durum.muzik,
       katman: durum.obsKatman,
+      ekran: durum.ekran || "canli", asama: asama(c),
     });
   }
   if (p === "/saglik") return gonder(res, 200, "ok", "text/plain");
